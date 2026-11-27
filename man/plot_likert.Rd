@@ -38,6 +38,8 @@ plot_likert(
   dec = 0,
   axis_text_width = 35,
   legend = "standard",
+  caption_face = "plain",
+  caption_size = 14,
   alpha = 1,
   guide = guide_legend(nrow = 1, override.aes = list(alpha = 1)),
   offset_x = c(0, 0),
@@ -62,8 +64,12 @@ If a plain data frame is supplied, it is converted automatically with
 
 \item{group}{(Optional) Grouping variable for stratified plots.}
 
-\item{grouping}{Character string, `"group_by_vars"` (default) or `"vars_by_group"`,
-controlling whether each variable is grouped by `group`, or each group gets its own set of variables.}
+\item{grouping}{Character string, one of:
+\itemize{
+  \item `"group_by_vars"` (default) — each variable is grouped by `group`
+  \item `"vars_by_group"` — each group gets its own set of variables
+  \item `"group_by_vars_grid"` — grid layout for multiple variables with groups
+}}
 
 \item{grouping_title}{Logical. If `TRUE`, adds group names as plot subtitles when
 `grouping = "vars_by_group"`.}
@@ -163,7 +169,7 @@ either as a side bar (`na_plot = "bar"`) or separate graph (`na_plot = "graph"`)
 * Handles both even and odd response scales symmetrically.
 }
 \examples{
-library(sjmisc)
+library(crimeTools)
 data(efc)
 
 # Simple Likert plot

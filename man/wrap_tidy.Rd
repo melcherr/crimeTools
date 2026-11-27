@@ -4,19 +4,29 @@
 \alias{wrap_tidy}
 \title{Wrapper around tidy()}
 \usage{
-wrap_tidy(model, conf.level = c(0.9, 0.95, 0.99))
+wrap_tidy(model, include_intercept = FALSE, conf.level = c(0.9, 0.95, 0.99))
 }
 \arguments{
-\item{model}{Object of class lm, lmer or similar}
+\item{model}{An object of class 'clm', 'clmm', 'lm', 'lmerMod' or 'mipo'.}
 
-\item{conf.level}{confidence levels}
+\item{include_intercept}{Logical. If `TRUE`, the intercept is included in the
+along with the other coefficients; if `FALSE` (default), it is
+dropped.}
+
+\item{conf.level}{A numeric vector of confidence levels (e.g., c(0.90, 0.95, 0.99)).}
 }
 \value{
-A-tibble()-object
+A tibble with columns including term, estimate, p.value, and conf.low/high for each level.
 }
 \description{
-Returns as tibble with multiple confidence intervals.
+Returns a tibble with multiple confidence intervals from model fit.
+}
+\details{
+This function calls [broom.mixed::tidy()] on the input model and extracts
+confidence intervals for each specified level, returning them in a
+single tibble. Useful for comparing how estimates vary across different
+confidence levels.
 }
 \examples{
-wrap_tidy(model) ;
+wrap_tidy(model)
 }

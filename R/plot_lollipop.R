@@ -41,7 +41,7 @@ plot_lollipop <- function(data,
 
   nudge_x <- (max(dplyr::pull(data, {{x}}))) * nudge_x
 
-  limits <- c(0, (max(dplyr::pull(data, {{x}})) + nudge_x) * 1.02)
+  if (is.null(limits)) limits <- c(0, (max(dplyr::pull(data, {{x}})) + nudge_x) * 1.02)
 
   if (legend %nin% c("standard", "caption", "none")) {
 

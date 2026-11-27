@@ -33,52 +33,6 @@ is_binary <- function(x) {
 
 }
 
-get_fit <- function(model) {
-
-  if (inherits(model, "clmm")) {
-
-    cluster <- model$dims[["q"]]
-
-    icc_clmm <- round(performance::icc(model)[[1]], 3)
-
-  }
-
-  else if (inherits(model, "lmerMod")){
-
-    cluster <- model@devcomp$dims[["q"]]
-
-  }
-
-  n <- nobs(model)
-
-  modellfit <-
-    performance::model_performance(model) %>%
-    dplyr::as_tibble() %>%
-    tidyr::pivot_longer(cols = everything()) %>%
-    dplyr::filter(name %in% c("AIC", "BIC", "ICC", "R2_conditional", "R2_marginal")) %>%
-    dplyr::mutate(name = dplyr::case_when(name == "R2_conditional" ~ "R<sup>2</sup><sub>Konditional</sub>",
-                                          name == "R2_marginal" ~ "R<sup>2</sup><sub>Marginal</sub>",
-                                          TRUE ~ name),
-                  value = dplyr::if_else(name == "ICC", round(value, 3), round(value, 2)),
-                  text = stringr::str_replace(paste0("**", name, "**", " = ", value), "\\.", ",")) %>%
-    dplyr::pull(text) %>%
-    c(glue::glue("**Befragte** = ", n),
-      glue::glue("**Gemeindecluster** = ", cluster),
-      .)
-
-  if (inherits(model, "clmm")) {
-
-    modellfit <- modellfit %>%
-      c(.,
-        glue::glue("**ICC** = ", icc_clmm))
-
-  }
-
-  modellfit %>%
-    paste(collapse = "<br>")
-
-}
-
 plot_density <- function(data,
                          x,
                          area_limits = NULL,
@@ -143,27 +97,6 @@ plot_density <- function(data,
                 size = 5)
 
   } else g
-
-}
-
-get_loadings <- function(x, names) {
-
-  if (!all(class(x) %in% c("fa", "psych"))) {
-
-    stop("x must be an object of class 'fa'")
-
-  }
-
-  unclass(x[["loadings"]]) %>%
-    as.data.frame() %>%
-    tibble::rownames_to_column() %>%
-    dplyr::bind_cols("h2" = x[["communalities"]],
-                     "u2" = x[["uniquenesses"]],
-                     "com" = x[["complexity"]]) %>%
-    dplyr::bind_rows(x[["Vaccounted"]] %>%
-                       as.data.frame() %>%
-                       tibble::rownames_to_column()) %>%
-    dplyr::left_join(names, "rowname")
 
 }
 

@@ -34,7 +34,10 @@ plot_bar <- function(data,
                      axis_text_size = 12,
                      text_label_size = 4,
                      text_label_align = 0.5,
+                     text_label_align_v = 0.5,
                      legend = "standard",
+                     caption_face = "plain",
+                     caption_size = 14,
                      legend_size = 12,
                      limits = NULL,
                      font_family = "",
@@ -141,13 +144,15 @@ plot_bar <- function(data,
       g <- g +
         labs(caption = glue::glue_collapse(x = glue::glue('<span style="color:{group_color}">{labels}</span>'),
                                            sep = "   <span style='color:grey80'>|</span>   ")) +
-        theme(legend.position = "none")
+        theme(legend.position = "none",
+              plot.caption = ggtext::element_markdown(face = caption_face,
+                                                      size = caption_size))
 
     } else if (legend == "none")  g <- g + theme(legend.position = "none")
 
   }
 
-  if ((!quo_is_null(quo(xmin)) & !quo_is_null(quo(xmax))) & show_confint) {
+  if ((!rlang::quo_is_null(rlang::enquo(xmin)) && !rlang::quo_is_null(rlang::enquo(xmax))) && show_confint) {
 
     nudge_x <- max(dplyr::pull(data, {{xmax}})) * nudge_x
 
@@ -173,6 +178,7 @@ plot_bar <- function(data,
                 color = "black",
                 size = text_label_size,
                 hjust = text_label_align,
+                vjust = text_label_align_v,
                 family = font_family)
 
     if (is.null(limits)) limits <- c(0, (max(dplyr::pull(data, {{xmax}})) + nudge_x) * 1.02)
@@ -190,10 +196,10 @@ plot_bar <- function(data,
                                 expand = expand,
                                 labels = scale_x_labels)
 
-    nudge_x <- max(dplyr::pull(data, {{xmax}})) * nudge_x
+    nudge_x <- max(dplyr::pull(data, {{x}})) * nudge_x
 
     data <- data %>%
-      dplyr::mutate(text_x = ifelse({{x}} < 0, {{xmin}} - nudge_x, {{xmax}} + nudge_x))
+      dplyr::mutate(text_x = {{x}} + nudge_x)
 
 
     g + geom_text(data = data,
@@ -205,6 +211,7 @@ plot_bar <- function(data,
                   color = "black",
                   size = text_label_size,
                   hjust = text_label_align,
+                  vjust = text_label_align_v,
                   family = font_family)
 
   }

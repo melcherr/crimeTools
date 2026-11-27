@@ -22,21 +22,6 @@ plot_mirt <-
            ylim = NULL,
            ...) {
 
-    # setOldClass(c("gg", "ggplot", "trellis", NULL))
-    #
-    # setClassUnion("SingleGroupClassOrNULL", members = c("SingleGroupClass", "NULL"))
-    # setClassUnion("tblOrNULL", members = c("tbl", "NULL"))
-    # setClassUnion("trellisOrNULL", members = c("trellis", "NULL"))
-    # setClassUnion("ggOrNULL", members = c("gg", "NULL"))
-    #
-    #
-    # set_irtClass <- setClass(Class = "irtClass",
-    #                          slots = c(model = "SingleGroupClassOrNULL",
-    #                                    fit_table = "tblOrNULL",
-    #                                    itemfit_plot = "ggOrNULL",
-    #                                    itemtrace_plot = "trellisOrNULL",
-    #                                    itemparameter_plot = "ggOrNULL"))
-
     data <- na.omit(data)
 
     model_irt <- mirt::mirt(data = data,

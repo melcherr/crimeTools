@@ -12,4 +12,7 @@ Imports: tidyverse, rlang, srvyr, survey, sjlabelled, sjmisc, glue, patchwork, l
 LazyData: true
 RoxygenNote: 7.3.3
 Suggests: 
-    testthat
+    testthat,
+    psych,
+    lavaan,
+    mice

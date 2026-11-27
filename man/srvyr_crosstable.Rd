@@ -2,7 +2,7 @@
 % Please edit documentation in R/srvyr_crosstable.R
 \name{srvyr_crosstable}
 \alias{srvyr_crosstable}
-\title{Cross-tabulation for Survey Data with srvyr}
+\title{Cross-tabulation and Summary Statistics for Survey Data with srvyr}
 \usage{
 srvyr_crosstable(
   data,
@@ -12,6 +12,7 @@ srvyr_crosstable(
   na_group = NULL,
   fun = srvyr::survey_prop,
   vartype = "ci",
+  type = c("categorical", "metric"),
   envir = rlang::caller_env(),
   ...
 )
@@ -32,32 +33,51 @@ Can include one or more grouping variables (e.g., `c(gender, region)`).}
 
 \item{na_group}{Optional vector of values in `group` variables to treat as missing (`NA`).}
 
-\item{fun}{The summary function to use for estimation, default is `srvyr::survey_prop`.
+\item{fun}{The summary function to use for estimation when `type = "categorical"`, default is `srvyr::survey_prop`.
 Can also be functions like `srvyr::survey_mean` or `srvyr::survey_total`.}
 
-\item{vartype}{Type of variance estimate to include, passed to `fun`.
+\item{vartype}{Type of variance estimate to include, passed to `fun` or summary functions.
 Common options are `"ci"` (confidence interval) or `"se"` (standard error).}
+
+\item{type}{Type of analysis, either `"categorical"` (default) or `"metric"`.
+Specifies whether to calculate proportions for categorical variables or comprehensive summary statistics
+(mean, median, standard deviation, skewness, kurtosis) for metric variables.}
 
 \item{envir}{The environment for evaluating expressions (default is the caller environment).}
 
 \item{...}{Additional arguments passed to the summary function `fun`.}
 }
 \value{
-A tibble with survey-weighted cross-tabulation results, including:
+A tibble with survey-weighted results.
+
+For `type = "categorical"`, the output includes:
 \itemize{
   \item `var_name` — variable name
   \item `var_label` — variable label
   \item Grouping variable columns
   \item `var_value` — levels of the analyzed variable
-  \item `proportion` — estimated proportion (or other statistic)
+  \item `proportion` — estimated proportion
   \item `n` — unweighted count
+}
+
+For `type = "metric"`, the output includes:
+\itemize{
+  \item `var_name` — variable name
+  \item `var_label` — variable label
+  \item Grouping variable columns
+  \item `mean` — estimated mean (with variance estimate)
+  \item `median` — estimated median (with variance estimate)
+  \item `sd` — standard deviation
+  \item `skewness` — weighted skewness
+  \item `kurtosis` — weighted kurtosis
+  \item `n` — unweighted total count
 }
 }
 \description{
-This function creates a labelled cross-tabulation (crosstable) of survey data
+This function creates a labelled cross-tabulation or summary statistics table of survey data
 using the `srvyr` package. It allows flexible specification of variables and
 grouping variables, supports multiple variables and groups, and integrates
-variable and value labels from `sjlabelled`.
+variable and value labels from `sjlabelled`. Supports both categorical and metric variables.
 }
 \details{
 This function:
@@ -65,12 +85,10 @@ This function:
   \item Converts input data to a survey design if needed.
   \item Supports multiple variables and grouping factors.
   \item Replaces specified missing values with `NA`.
-  \item Produces weighted proportions or other summary statistics using `srvyr`.
+  \item Produces weighted proportions for categorical data or weighted summary statistics
+        (mean, median, sd, skewness, kurtosis) for metric data using `srvyr`.
   \item Preserves variable and value labels from `sjlabelled`, and attaches them to the output.
 }
-
-The resulting table includes the variable name, variable label, grouped proportions,
-confidence intervals (if `vartype = "ci"`), and unweighted counts (`n`).
 }
 \examples{
 \dontrun{
@@ -82,18 +100,20 @@ data(api)
 dstrata <- apistrat \%>\%
   as_survey_design(strata = stype, weights = pw)
 
-# Single variable crosstable by one group
+# Single variable crosstable by one group (categorical)
 srvyr_crosstable(
   data = dstrata,
   variables = awards,
-  group = stype
+  group = stype,
+  type = "categorical"
 )
 
-# Multiple variables and groups
+# Metric summary statistics by group
 srvyr_crosstable(
   data = dstrata,
-  variables = c(awards, sch.wide),
-  group = c(stype, comp.imp)
+  variables = api00,
+  group = stype,
+  type = "metric"
 )
 }
 

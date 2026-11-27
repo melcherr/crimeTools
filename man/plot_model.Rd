@@ -2,62 +2,176 @@
 % Please edit documentation in R/plot_model.R
 \name{plot_model}
 \alias{plot_model}
-\title{Returns a Coefficient Plot}
+\title{Coefficient Plot for One or Several Regression Models}
 \usage{
 plot_model(
-  data,
-  x,
-  y,
-  group = NULL,
-  ymin_90,
-  ymax_90,
-  ymin_95,
-  ymax_95,
-  ymin_99,
-  ymax_99,
-  facet_group_row = NULL,
-  patchwork_group = NULL,
-  shape_values = NULL,
-  shape_sizes = NULL,
-  conf_colors = c("#3e6487", "#829cb2", "#c0cdd8"),
-  strip_color = "#fbede6",
-  patchwork_color = "#f6d2c1",
+  ...,
+  group_by = c("color", "facet_col", "facet_row"),
+  group_names = NULL,
+  include_intercept = FALSE,
+  fit = FALSE,
+  fit_args = list(),
+  fit_boxargs = list(),
+  conf.level = c(0.95, 0.99, 0.999),
+  ci_color = "#5a2a83",
+  point_shape = 16,
+  point_color = "white",
+  point_size = 1.5,
+  range_alpha = c(0.8, 0.2),
+  range_linewidth = c(1, 0.4),
   title = NULL,
   subtitle = NULL,
-  caption = NULL,
-  breaks = 5,
-  ylab = "Regressionskoeffizienten",
-  xlab = "",
-  xlabels,
-  accuracy = 0.01,
-  ylim = NULL,
-  scales = "free_y",
-  space = "free",
-  guide_nrow = 3,
-  guide_ncol = 2,
-  legend_position = "bottom",
-  panel_spacing = 0.5,
-  font_family = "Arial",
-  axis_text_size = 13,
-  outer_text_size = 13,
-  axis_y_hjust = 0.5,
-  strip_text = ggtext::element_markdown(size = 13, hjust = 0),
-  strip_background = element_rect(fill = strip_color, colour = "transparent"),
-  ...
+  legend_title = NULL,
+  legend_labels = NULL,
+  guide_legend = NULL,
+  labels = NULL,
+  xlab = "Regression coefficients",
+  ylab = NULL,
+  as_percent = scales::label_percent(accuracy = 0.1, big.mark = ",", decimal.mark = "."),
+  scale_x_limits = NULL,
+  scale_x_breaks = NULL,
+  scale_x_labels = NULL,
+  width = 0.8,
+  facet_scales = "free_y",
+  facet_space = "free",
+  patchwork_color = "#b493d1",
+  stripbackground_color = "#d9cbe6",
+  text_family = "Arial",
+  theme_args = list()
 )
 }
 \arguments{
-\item{data}{Data frame}
+\item{...}{Either one or more model objects of class `clm`, `clmm`, `lm`, `lmerMod` or `mipo`, or a
+single data frame. A data frame must contain the columns `term`,
+`estimate`, `conf.low`, `conf.high` and `ci` (confidence level as a label,
+e.g. `"95,0%"`), and optionally `group` to compare several models. Models
+and data frames cannot be mixed.}
 
-\item{x}{variable names, must be a symbol or character vector}
+\item{group_by}{How multiple models are compared: `"color"` (one panel,
+models distinguished by colour and shape), `"facet_col"` (panels side by
+side) or `"facet_row"` (panels stacked). Ignored for a single model.}
 
-\item{y}{variable names, must be a symbol or character vector}
+\item{group_names}{Character vector with one name per model, used in the
+legend or panel titles. Defaults to `"Model 1"`, `"Model 2"`, ... Only
+used when models are supplied.}
 
-\item{group}{group (optional)}
+\item{include_intercept}{Logical. If `TRUE`, the intercept is shown in the
+plot along with the other coefficients; if `FALSE` (default), it is
+dropped. Only used when models are supplied.}
+
+\item{fit}{Logical. If `TRUE`, model fit statistics (see [get_fit()]) are
+added as a text box. Only used when models are supplied. For a data frame,
+a character string with the text to show can be given instead.}
+
+\item{fit_args}{Named list of further arguments passed to [get_fit()], e.g.
+`list(statistics = c("AIC" = "AIC", "R2" = "R<sup>2</sup>"), label_ob = "Cases")`.}
+
+\item{fit_boxargs}{Named list of arguments for
+[ggtext::element_textbox_simple()] that modify the fit text box. Only the
+supplied arguments are changed; all others keep their defaults (e.g.
+`fill = "white"`, `size = grid::unit(11, "pt")`,
+`maxwidth = grid::unit(5, "cm")`, `r = grid::unit(3, "pt")`). The default
+`box.color` is `stripbackground_color` for a single model and the model
+colour for several models. Example:
+`list(fill = "grey95", box.color = "black", size = grid::unit(9, "pt"))`.}
+
+\item{conf.level}{Numeric vector of confidence levels passed to
+[wrap_tidy()]. Ideally of length 3, matching `range_alpha` and
+`range_linewidth`.}
+
+\item{ci_color}{Interval colour. For several models with
+`group_by = "color"` a vector with one colour per model; if its length
+does not match the number of models, the `"Set2"` palette is used. For
+`group_by = "facet_*"` only the first colour is used (for all panels).}
+
+\item{point_shape}{Point shape(s). For several models with
+`group_by = "color"` one shape per model (otherwise a default set of
+shapes is used); for `group_by = "facet_*"` only the first shape is used.}
+
+\item{point_color}{Fill and outline colour of the point estimates.}
+
+\item{point_size}{Size of the point estimates.}
+
+\item{range_alpha, range_linewidth}{Length-2 numeric vectors giving the
+range of alpha and line width across confidence levels.}
+
+\item{title, subtitle}{Plot title and subtitle.}
+
+\item{legend_title}{Title of the alpha and line width legend.}
+
+\item{legend_labels}{Character vector with the legend labels of the
+confidence levels. Defaults to the formatted confidence levels
+(see `as_percent`).}
+
+\item{guide_legend}{Currently not used.}
+
+\item{labels}{Optional data frame with the columns `term` and `label`
+(display names), and optionally `facet_group` to split the terms into
+facets. Row order determines the order of the terms from top to bottom.
+Terms not listed in `labels` are dropped from the plot. To insert an
+empty line between coefficients, add a row with a placeholder `term`
+(any value that is not a model term, e.g. `"empty1"`) and `label = NA`
+(or `""`). Any number of such rows is possible; each produces one blank
+line at its position. With `facet_group`, give blank rows the
+`facet_group` of the block they belong to.}
+
+\item{xlab, ylab}{Axis labels.}
+
+\item{as_percent}{Function used to format the confidence levels (e.g.
+`0.95`) as labels shown in the legend. Defaults to
+[scales::label_percent()] with English number formatting. Only used when
+models are supplied.}
+
+\item{scale_x_limits}{Numeric vector of length 2 with the x-axis limits, or
+`NULL` for automatic limits.}
+
+\item{scale_x_breaks}{Numeric vector of x-axis breaks, or `NULL` for the default.}
+
+\item{scale_x_labels}{Labels for the x-axis breaks (a vector or function
+as accepted by [ggplot2::scale_x_continuous()]), or `NULL` for the default.}
+
+\item{width}{Dodge width used to separate models within one panel.}
+
+\item{facet_scales, facet_space}{Passed to [ggforce::facet_col()] when
+`labels` contains `facet_group`.}
+
+\item{patchwork_color}{Colour of the panel title boxes
+(`group_by = "facet_*"`) and of the fit text box.}
+
+\item{stripbackground_color}{Background colour of the facet strips and
+default border colour of the fit text box for a single model.}
+
+\item{text_family}{Font family used for all text in the plot.}
+
+\item{theme_args}{Named list of additional arguments passed to
+[ggplot2::theme()], applied last so they override the defaults.}
 }
 \value{
-A-ggplot()-object
+A \pkg{ggplot2} or \pkg{patchwork} object.
 }
 \description{
-Returns a Coefficient Plot
+Draws a coefficient plot (point estimates with nested confidence intervals)
+for one or more models, or for a pre-computed data frame of coefficients.
+Several models can be compared either within one panel (`group_by = "color"`)
+or as separate panels combined with \pkg{patchwork}
+(`group_by = "facet_col"` or `"facet_row"`).
+}
+\examples{
+\dontrun{
+m1 <- lm(mpg ~ wt + hp, data = mtcars)
+m2 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+
+plot_model(m1)
+plot_model(m1, m2, group_names = c("Basis", "Erweitert"))
+plot_model(m1, m2, group_by = "facet_row")
+
+labels <- data.frame(term = c("wt", "hp"),
+                     label = c("Gewicht", "PS"))
+plot_model(m1, labels = labels, conf.level = c(0.9, 0.95, 0.99))
+
+# Empty lines between coefficients: placeholder terms with missing labels
+labels <- data.frame(term = c("wt", "empty1", "hp", "empty2", "qsec"),
+                     label = c("Gewicht", NA, "PS", NA, "Beschleunigung"))
+plot_model(m2, labels = labels)
+}
 }

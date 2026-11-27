@@ -99,7 +99,7 @@ test_that("sorting options work", {
 
 test_that("legend options work", {
   expect_s3_class(plot_likert(df_likert, vars = item1, legend = "standard"), "ggplot")
-  expect_s3_class(plot_likert(df_likert, vars = item1, legend = "caption"), "ggplot")
+  expect_s3_class(plot_likert(df_likert, vars = item1, legend = "caption", caption_size = 25), "ggplot")
   expect_s3_class(plot_likert(df_likert, vars = item1, legend = "none"), "ggplot")
 })
 
