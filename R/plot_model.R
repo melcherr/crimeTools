@@ -168,7 +168,7 @@ plot_model <- function(...,
 
   }
 
-  is_df <- purrr::map_lgl(models, is.data.frame)
+  is_df <- purrr::map_lgl(models, \(model) is.data.frame(model) && !inherits(model, "mipo"))
   is_model <- purrr::map_lgl(models, inherits, c("clm", "clmm", "lm", "lmerMod", "mipo"))
 
   if (length(models) == 0 || !all(is_df | is_model)) {
