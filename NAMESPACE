@@ -3,6 +3,7 @@
 export(calculate_predicted_values)
 export(get_fit)
 export(get_loadings)
+export(handler_lines)
 export(plot_bar)
 export(plot_density)
 export(plot_idw)
