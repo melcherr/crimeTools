@@ -56,12 +56,10 @@ handler_lines <- function(bar_width = 30, ...) {
           cli::col_silver(strrep("░", bar_width - gefuellt))
         )
         minuten <- as.numeric(difftime(Sys.time(), start, units = "mins"))
-        rest <- if (state$step > 0) minuten / state$step * (config$max_steps - state$step) else NA
         meldung <- paste(state$message, collapse = " ")
         cli::cli_text(
           "{balken} {sprintf('%3.0f%%', 100 * anteil)} | {meldung} | ",
-          "{sprintf('%.1f', minuten)} min vergangen",
-          "{if (is.na(rest)) '' else sprintf(', grob ca. %.0f min verbleibend', rest)}"
+          "{sprintf('%.1f', minuten)} min vergangen"
         )
       }
     ),
