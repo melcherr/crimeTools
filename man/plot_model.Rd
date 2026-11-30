@@ -36,7 +36,7 @@ plot_model(
   facet_space = "free",
   patchwork_color = "#b493d1",
   stripbackground_color = "#d9cbe6",
-  text_family = "Arial",
+  font_family = "Arial",
   theme_args = list()
 )
 }
@@ -141,7 +141,7 @@ as accepted by [ggplot2::scale_x_continuous()]), or `NULL` for the default.}
 \item{stripbackground_color}{Background colour of the facet strips and
 default border colour of the fit text box for a single model.}
 
-\item{text_family}{Font family used for all text in the plot.}
+\item{font_family}{Font family used for all text in the plot.}
 
 \item{theme_args}{Named list of additional arguments passed to
 [ggplot2::theme()], applied last so they override the defaults.}

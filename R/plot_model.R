@@ -79,7 +79,7 @@
 #'   (`group_by = "facet_*"`) and of the fit text box.
 #' @param stripbackground_color Background colour of the facet strips and
 #'   default border colour of the fit text box for a single model.
-#' @param text_family Font family used for all text in the plot.
+#' @param font_family Font family used for all text in the plot.
 #' @param theme_args Named list of additional arguments passed to
 #'   [ggplot2::theme()], applied last so they override the defaults.
 #'
@@ -136,7 +136,7 @@ plot_model <- function(...,
                         facet_space = "free",
                         patchwork_color = "#b493d1",
                         stripbackground_color = "#d9cbe6",
-                        text_family = "Arial",
+                        font_family = "Arial",
                         theme_args = list()) {
 
   group_by <- match.arg(group_by)
@@ -383,7 +383,7 @@ plot_model <- function(...,
              facet_space = facet_space,
              patchwork_color = patchwork_color,
              stripbackground_color = stripbackground_color,
-             text_family = text_family,
+             font_family = font_family,
              fit_boxargs = fit_boxargs,
              theme_args = theme_args)
 
@@ -488,7 +488,7 @@ plot_model <- function(...,
     scale_x_continuous(limits = scale_x_limits,
                        breaks = if (is.null(scale_x_breaks)) ggplot2::waiver() else scale_x_breaks,
                        labels = if (is.null(scale_x_labels)) ggplot2::waiver() else scale_x_labels) +
-    theme(text = element_text(family = text_family),
+    theme(text = element_text(family = font_family),
           axis.ticks.y = element_blank(),
           axis.text.x.bottom = ggtext::element_markdown(color = "black"),
           axis.text.y.left = ggtext::element_markdown(color = "black"),
